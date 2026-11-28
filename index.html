@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إكسير الذكاء الكيميائي | Alchemist AI</title>
+  <meta name="description" content="مشروع STEM للكيمياء: من الأمبيق إلى الذكاء الاصطناعي — محاكاة التصبن، كاشف الشخصية الكيميائية، وشبكة الألفة." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧪</text></svg>">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ["Cairo", "Tajawal", "sans-serif"],
+            tajawal: ["Tajawal", "Cairo", "sans-serif"],
+          },
+          colors: {
+            void: "#020807",
+            emerald: { 950: "#031410", 900: "#06241c", 700: "#0b5c45", 400: "#34d399", 300: "#6ee7b7" },
+            cyan: { neon: "#00f5d4", glow: "#22d3ee" },
+            gold: { neon: "#ffd166", glow: "#fbbf24" },
+          },
+        },
+      },
+    };
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="font-cairo bg-void text-emerald-100 antialiased overflow-x-hidden">
+  <canvas id="particle-canvas" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <header class="fixed top-0 inset-x-0 z-50">
+    <nav class="glass-nav mx-3 mt-3 md:mx-8 flex items-center justify-between gap-3 px-4 py-3 md:px-6">
+      <a href="#hero" class="flex items-center gap-3 group">
+        <span class="logo-orb" aria-hidden="true"></span>
+        <span class="leading-tight">
+          <span class="block text-[11px] tracking-[0.35em] text-cyan-neon/80 uppercase">Alchemist AI</span>
+          <span class="block text-sm md:text-base font-extrabold gold-text">إكسير الذكاء الكيميائي</span>
+        </span>
+      </a>
+      <ul class="hidden md:flex items-center gap-1 text-sm">
+        <li><a class="nav-link" href="#lab">المحاكي</a></li>
+        <li><a class="nav-link" href="#quiz">كاشف الألفة</a></li>
+        <li><a class="nav-link" href="#constellation">الشبكة</a></li>
+      </ul>
+      <button id="sound-toggle" type="button" class="sound-btn" aria-pressed="false" title="تشغيل الصوت المحيطي">
+        <span class="sound-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span id="sound-label">صوت</span>
+      </button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="hero" class="relative min-h-screen flex items-center justify-center px-4 pt-28 pb-16">
+      <div class="max-w-5xl mx-auto text-center">
+        <p class="reveal hero-kicker mb-4 text-cyan-neon tracking-[0.4em] text-xs md:text-sm">STEM · كيمياء · ذكاء اصطناعي</p>
+        <h1 class="reveal floating-title font-black leading-[1.25] mb-6">
+          <span class="block text-xl md:text-3xl text-emerald-300/90 mb-2">Alchemist AI</span>
+          <span class="gold-text text-3xl sm:text-4xl md:text-6xl lg:text-7xl">من الأمبيق إلى الذكاء الاصطناعي</span>
+        </h1>
+        <p class="reveal mx-auto max-w-3xl text-base md:text-xl text-emerald-100/80 leading-relaxed mb-10">
+          منصة تفاعلية تمزج تراث <strong class="text-gold-neon">التصبن</strong> و<strong class="text-cyan-neon">التقطير بالأمبيق</strong>
+          مع منطق <strong class="text-emerald-300">تصنيف بيانات الذكاء الاصطناعي</strong> —
+          لفهم كيف تتجمّع المواد، الحضارات، والصفات في شبكة ألفة واحدة.
+        </p>
+        <div class="reveal flex flex-wrap items-center justify-center gap-3">
+          <a href="#lab" class="btn-neon">ادخل المختبر</a>
+          <a href="#quiz" class="btn-ghost">اكتشف شخصيتك الكيميائية</a>
+        </div>
+        <div class="reveal mt-16 grid grid-cols-2 md:grid-cols-4 gap-3 max-w-4xl mx-auto">
+          <article class="stat-chip tilt-card">
+            <span class="stat-num" data-count="900">+900</span>
+            <span class="stat-lbl">سنة من التقطير</span>
+          </article>
+          <article class="stat-chip tilt-card">
+            <span class="stat-num">NaOH</span>
+            <span class="stat-lbl">قاعدة التصبن</span>
+          </article>
+          <article class="stat-chip tilt-card">
+            <span class="stat-num">3</span>
+            <span class="stat-lbl">محاور بحثية</span>
+          </article>
+          <article class="stat-chip tilt-card">
+            <span class="stat-num">AI</span>
+            <span class="stat-lbl">تجميع البيانات (Clustering)</span>
+          </article>
+        </div>
+      </div>
+      <a href="#lab" class="scroll-hint" aria-label="انتقل إلى المحاكي">↓</a>
+    </section>
+
+    <section id="lab" class="relative z-10 px-4 md:px-8 py-20">
+      <div class="max-w-6xl mx-auto">
+        <header class="section-head reveal mb-10">
+          <p class="kicker">القسم الأول</p>
+          <h2 class="section-title">محاكي التصبن والأمبيق التفاعلي</h2>
+          <p class="section-sub">اختر المواد الخام، امزجها داخل الوعاء، وشاهد التفاعل وهو يتحوّل إلى صابون نقي أو زيوت عطرية مقطّرة.</p>
+        </header>
+
+        <div class="grid lg:grid-cols-[1.1fr_0.9fr] gap-6 items-start">
+          <article class="glass-panel tilt-card p-5 md:p-8 reveal">
+            <div class="alembic-stage">
+              <svg id="alembic-svg" viewBox="0 0 420 460" class="alembic-svg" role="img" aria-label="الأمبيق التفاعلي">
+                <defs>
+                  <linearGradient id="glassGrad" x1="0" x2="1" y1="0" y2="1">
+                    <stop offset="0%" stop-color="#7fffd4" stop-opacity="0.35" />
+                    <stop offset="50%" stop-color="#0ea5a0" stop-opacity="0.12" />
+                    <stop offset="100%" stop-color="#22d3ee" stop-opacity="0.28" />
+                  </linearGradient>
+                  <linearGradient id="liquidGrad" x1="0" x2="0" y1="0" y2="1">
+                    <stop offset="0%" stop-color="#00f5d4" />
+                    <stop offset="55%" stop-color="#059669" />
+                    <stop offset="100%" stop-color="#fbbf24" />
+                  </linearGradient>
+                  <clipPath id="flaskClip">
+                    <path d="M150 168 C150 168 148 210 120 268 C96 318 96 368 210 368 C324 368 324 318 300 268 C272 210 270 168 270 168 Z" />
+                  </clipPath>
+                  <filter id="glowSoft">
+                    <feGaussianBlur stdDeviation="3.5" result="b" />
+                    <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+                  </filter>
+                </defs>
+                <ellipse cx="210" cy="392" rx="92" ry="14" fill="#00f5d4" opacity="0.12" />
+                <path d="M168 92 h84 v28 h-12 v40 h-60 v-40 h-12 z" fill="url(#glassGrad)" stroke="#00f5d4" stroke-width="2" />
+                <rect x="186" y="48" width="48" height="48" rx="8" fill="none" stroke="#ffd166" stroke-width="2" filter="url(#glowSoft)" />
+                <path d="M198 48 v-18 h24 v18" fill="none" stroke="#ffd166" stroke-width="2" />
+                <path d="M270 120 C340 118 372 168 368 214 C364 252 330 268 292 262" fill="none" stroke="#22d3ee" stroke-width="10" stroke-linecap="round" opacity="0.35" />
+                <path d="M270 120 C340 118 372 168 368 214 C364 252 330 268 292 262" fill="none" stroke="#00f5d4" stroke-width="3" stroke-linecap="round" />
+                <ellipse cx="292" cy="278" rx="34" ry="48" fill="url(#glassGrad)" stroke="#00f5d4" stroke-width="2" />
+                <path d="M150 168 C150 168 148 210 120 268 C96 318 96 368 210 368 C324 368 324 318 300 268 C272 210 270 168 270 168 Z"
+                      fill="url(#glassGrad)" stroke="#00f5d4" stroke-width="2.5" />
+                <g clip-path="url(#flaskClip)">
+                  <rect id="liquid-rect" x="90" y="368" width="240" height="0" fill="url(#liquidGrad)" opacity="0.85" />
+                  <path id="wave-path" class="wave" d="M90 330 Q150 318 210 330 T330 330 V380 H90 Z" fill="#00f5d4" opacity="0.35" />
+                </g>
+                <g id="steam-group" opacity="0"></g>
+                <text x="210" y="430" text-anchor="middle" fill="#7fffd4" font-size="16" font-family="Cairo">الأمبيق</text>
+              </svg>
+              <div id="bubbles" class="bubbles" aria-hidden="true"></div>
+              <canvas id="reaction-canvas" class="reaction-canvas"></canvas>
+              <p id="mix-status" class="mix-status">أسقط المواد أو اضغط عليها لإضافتها إلى المزيج</p>
+            </div>
+          </article>
+
+          <div class="space-y-5">
+            <article class="glass-panel p-5 md:p-6 reveal">
+              <h3 class="text-lg font-bold text-gold-neon mb-4">المواد الخام</h3>
+              <div id="ingredients" class="grid grid-cols-2 gap-3">
+                <button class="ingredient" data-id="bonds" draggable="true">
+                  <span class="ing-icon">⚗️</span>
+                  <span>محفّز كيميائي (Catalyst)</span>
+                </button>
+                <button class="ingredient" data-id="oils" draggable="true">
+                  <span class="ing-icon">🫒</span>
+                  <span>زيوت مستعملة</span>
+                </button>
+                <button class="ingredient" data-id="naoh" draggable="true">
+                  <span class="ing-icon">🧪</span>
+                  <span>هيدروكسيد الصوديوم (NaOH)</span>
+                </button>
+                <button class="ingredient" data-id="herbs" draggable="true">
+                  <span class="ing-icon">🌿</span>
+                  <span>أعشاب عطرية</span>
+                </button>
+              </div>
+              <div class="mt-5 flex flex-wrap gap-2">
+                <button id="mix-btn" type="button" class="btn-neon flex-1 min-w-[140px]">امزج التفاعل</button>
+                <button id="reset-lab" type="button" class="btn-ghost">إعادة ضبط</button>
+              </div>
+            </article>
+
+            <article id="result-panel" class="glass-panel p-5 md:p-6 reveal hidden">
+              <p class="kicker mb-1">ناتج التفاعل</p>
+              <h3 id="result-title" class="text-2xl font-black gold-text mb-2">—</h3>
+              <p id="result-desc" class="text-sm text-emerald-100/80 mb-5 leading-relaxed"></p>
+              <div class="space-y-3" id="stat-bars">
+                <div class="stat-row"><span>الصلابة</span><div class="bar"><i data-stat="hardness"></i></div></div>
+                <div class="stat-row"><span>التطهير</span><div class="bar"><i data-stat="cleanse"></i></div></div>
+                <div class="stat-row"><span>الرغوة</span><div class="bar"><i data-stat="foam"></i></div></div>
+                <div class="stat-row"><span>الترطيب</span><div class="bar"><i data-stat="moist"></i></div></div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="quiz" class="relative z-10 px-4 md:px-8 py-20">
+      <div class="max-w-4xl mx-auto">
+        <header class="section-head reveal mb-10">
+          <p class="kicker">القسم الثاني</p>
+          <h2 class="section-title">كاشف «الشخصية الكيميائية»</h2>
+          <p class="section-sub">أربع أسئلة تقيس الشجاعة العلمية، الشغف، التفكير الفرضي، والإبداع — ثم تُولَّد بطاقة كيميائي ثلاثية الأبعاد.</p>
+        </header>
+
+        <div id="quiz-progress" class="quiz-progress reveal mb-6" aria-hidden="true">
+          <i></i><i></i><i></i><i></i>
+        </div>
+
+        <article id="quiz-card" class="glass-panel tilt-card p-6 md:p-10 reveal">
+          <p id="q-kicker" class="kicker mb-3">السؤال 1 من 4</p>
+          <h3 id="q-text" class="text-xl md:text-2xl font-bold mb-6 leading-relaxed"></h3>
+          <div id="q-options" class="grid gap-3"></div>
+        </article>
+
+        <article id="id-card-wrap" class="hidden mt-8">
+          <div id="chemist-card" class="hologram-card tilt-card">
+            <div class="holo-scan"></div>
+            <div class="flex flex-col md:flex-row gap-6 items-center">
+              <div class="avatar-ring">
+                <div id="avatar-glyph" class="avatar-core">ك</div>
+              </div>
+              <div class="flex-1 text-center md:text-right">
+                <p class="kicker">بطاقة هوية كيميائي · Chemist ID</p>
+                <h3 id="chemist-name" class="text-3xl font-black gold-text mt-1"></h3>
+                <p id="chemist-era" class="text-cyan-neon mb-3"></p>
+                <p id="chemist-bio" class="text-sm text-emerald-100/80 leading-relaxed"></p>
+              </div>
+            </div>
+            <div class="mt-6 grid sm:grid-cols-3 gap-3 text-sm">
+              <div class="holo-chip"><span>العناصر الموائمة</span><strong id="chemist-elements"></strong></div>
+              <div class="holo-chip"><span>حدث تاريخي</span><strong id="chemist-event"></strong></div>
+              <div class="holo-chip"><span>صفات مشتركة</span><strong id="chemist-traits"></strong></div>
+            </div>
+          </div>
+          <div class="flex flex-wrap justify-center gap-3 mt-6">
+            <button id="share-badge" type="button" class="btn-neon">مشاركة / تنزيل الشارة</button>
+            <button id="retry-quiz" type="button" class="btn-ghost">أعد الاختبار</button>
+            <p class="quiz-hint">
+              * تُحلّل الخوارزمية أسلوب تفكيرك عبر ٤ أبعاد حيوية لتحديد النظير العلمي الأقرب لشخصيتك.
+            </p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="constellation" class="relative z-10 px-4 md:px-8 py-20 pb-28">
+      <div class="max-w-6xl mx-auto">
+        <header class="section-head reveal mb-10">
+          <p class="kicker">القسم الثالث</p>
+          <h2 class="section-title">شبكة الألْفَة الكيميائية والتجميع</h2>
+          <p class="section-sub">أربع صناديق بحثية كالتي يستخدمها الذكاء الاصطناعي للتجميع: مرّر أو انقر عقدة لتُضاء الروابط الليزرية والبطاقات المتصلة.</p>
+        </header>
+
+        <div class="glass-panel p-4 md:p-8 reveal">
+          <div class="flex flex-wrap gap-2 mb-6" id="cat-legend"></div>
+          <div id="constellation-stage" class="constellation-stage">
+            <svg id="constellation-svg" class="constellation-svg" aria-hidden="true"></svg>
+            <div id="nodes-layer" class="nodes-layer"></div>
+          </div>
+          <aside id="node-reveal" class="node-reveal hidden"></aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="relative z-10 px-4 py-10 text-center text-sm text-emerald-100/50">
+    مشروع مدرسي STEM · إكسير الذكاء الكيميائي · Alchemist AI · صُمم للتعلم لا للاستبدال بالمختبر الحقيقي
+  </footer>
+
+  <div id="history-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="hist-title">
+    <div class="modal-panel glass-panel p-6 md:p-8">
+      <button id="close-history" class="modal-close" type="button" aria-label="إغلاق">×</button>
+      <p class="kicker">ذاكرة المادة</p>
+      <h3 id="hist-title" class="text-2xl font-black gold-text mb-4">من صابون وادي النيل إلى الأمبيق</h3>
+      <div class="space-y-4 text-emerald-100/85 leading-relaxed text-sm md:text-base">
+        <p>عرفت الحضارة المصرية القديمة مواد منظّفة من الدهون والنتون (كربونات الصوديوم الطبيعية). كانت النظافة طقسًا وجسدًا وعلمًا معًا: زيوت، رماد نباتي، وملح يحوّل الدهن إلى مادة قابلة للاستحلاب — وهو جوهر ما نسميه اليوم <strong>تفاعل التصبن</strong>.</p>
+        <p>أما <strong>الأمبيق</strong> فقد بلغ كماله المفاهيمي مع علماء مثل جابر بن حيان: وعاء تسخين، رأس مكثّف، وأنبوب يفصل البخار عن السائل. من العطور والخلود الرمزي إلى استخلاص الزيوت العطرية، صار التقطير آلة لفهم نقاء المادة.</p>
+        <p>اليوم يعيد الذكاء الاصطناعي ترتيب هذه القصة: يصنّف التجارب، يجمّع الصفات مع الحضارات والمواد، ويبحث عن <em>ألفة</em> خفية بين نقاط البيانات — كما تتجاذب الجزيئات في المزيج.</p>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="confetti-canvas" class="confetti-canvas hidden"></canvas>
+  <script src="app.js"></script>
+</body>
+</html>
