@@ -129,66 +129,108 @@
   const soundBtn = document.getElementById("sound-toggle");
   const soundLabel = document.getElementById("sound-label");
   let audio = null;
+  let iosKeeper = null;
+
+  // آيفون: تشغيل عنصر <audio> صامت يجعل الصوت يتجاوز زر الصامت ويفتح جلسة الصوت
+  function unlockIOS() {
+    try {
+      if (!iosKeeper) {
+        iosKeeper = new Audio("data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=");
+        iosKeeper.loop = true;
+        iosKeeper.setAttribute("playsinline", "");
+      }
+      const p = iosKeeper.play();
+      if (p && p.catch) p.catch(() => {});
+    } catch (_) {}
+  }
+
   function startAudio() {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    const ctx = new Ctx();
+    // يجب استدعاء resume داخل نفس نقرة المستخدم (شرط الجوال)
+    if (ctx.state !== "running") ctx.resume();
     const master = ctx.createGain();
-    master.gain.value = 0.045;
+    master.gain.value = 0.35; // أعلى من قبل: سماعات الجوال ضعيفة
     master.connect(ctx.destination);
 
-    const osc = ctx.createOscillator();
-    osc.type = "sine";
-    osc.frequency.value = 110;
+    // طبقة هادئة أعلى ترددًا (سماعة الجوال لا تُصدر الترددات تحت ~200Hz)
+    const pad = ctx.createOscillator();
+    pad.type = "sine";
+    pad.frequency.value = 330;
     const lfo = ctx.createOscillator();
-    lfo.frequency.value = 0.08;
+    lfo.frequency.value = 0.12;
     const lfoGain = ctx.createGain();
-    lfoGain.gain.value = 18;
+    lfoGain.gain.value = 14;
     lfo.connect(lfoGain);
-    lfoGain.connect(osc.frequency);
-    const filter = ctx.createBiquadFilter();
-    filter.type = "lowpass";
-    filter.frequency.value = 420;
-    osc.connect(filter);
-    filter.connect(master);
-    osc.start();
+    lfoGain.connect(pad.frequency);
+    const padGain = ctx.createGain();
+    padGain.gain.value = 0.22;
+    pad.connect(padGain);
+    padGain.connect(master);
+    pad.start();
     lfo.start();
 
-    const osc2 = ctx.createOscillator();
-    osc2.type = "triangle";
-    osc2.frequency.value = 165;
+    const pad2 = ctx.createOscillator();
+    pad2.type = "triangle";
+    pad2.frequency.value = 220;
     const g2 = ctx.createGain();
-    g2.gain.value = 0.35;
-    osc2.connect(g2);
-    g2.connect(filter);
-    osc2.start();
+    g2.gain.value = 0.16;
+    pad2.connect(g2);
+    g2.connect(master);
+    pad2.start();
 
     let bubbleTimer;
     function bubble() {
+      const t = ctx.currentTime;
       const o = ctx.createOscillator();
       const g = ctx.createGain();
-      o.frequency.value = 280 + Math.random() * 420;
-      g.gain.value = 0.08;
+      o.type = "sine";
+      const f = 420 + Math.random() * 520;
+      o.frequency.setValueAtTime(f, t);
+      o.frequency.exponentialRampToValueAtTime(f * 1.5, t + 0.12);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.5, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
       o.connect(g);
       g.connect(master);
-      o.start();
-      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
-      o.stop(ctx.currentTime + 0.2);
-      bubbleTimer = setTimeout(bubble, 220 + Math.random() * 500);
+      o.start(t);
+      o.stop(t + 0.22);
+      bubbleTimer = setTimeout(bubble, 260 + Math.random() * 600);
     }
     bubble();
-    audio = { ctx, stop: () => { clearTimeout(bubbleTimer); ctx.close(); } };
+    return { ctx, stop: () => { clearTimeout(bubbleTimer); ctx.close(); } };
   }
-  soundBtn.addEventListener("click", async () => {
-    const on = soundBtn.getAttribute("aria-pressed") === "true";
-    if (on) {
-      audio?.stop();
+
+  function setSoundUI(on) {
+    soundBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    soundLabel.textContent = on ? "تشغيل" : "صوت";
+  }
+
+  soundBtn.addEventListener("click", () => {
+    if (audio) {
+      audio.stop();
       audio = null;
-      soundBtn.setAttribute("aria-pressed", "false");
-      soundLabel.textContent = "صوت";
-    } else {
-      startAudio();
-      if (audio.ctx.state === "suspended") await audio.ctx.resume();
-      soundBtn.setAttribute("aria-pressed", "true");
-      soundLabel.textContent = "تشغيل";
+      if (iosKeeper) iosKeeper.pause();
+      setSoundUI(false);
+      return;
+    }
+    unlockIOS();
+    audio = startAudio();
+    if (!audio) {
+      soundLabel.textContent = "غير مدعوم";
+      return;
+    }
+    setSoundUI(true);
+  });
+
+  // إذا قطع الجوال الصوت (قفل الشاشة / تبديل التطبيق) نعيده عند العودة للصفحة
+  document.addEventListener("visibilitychange", () => {
+    if (!audio) return;
+    if (document.hidden) audio.ctx.suspend();
+    else {
+      audio.ctx.resume();
+      if (iosKeeper) iosKeeper.play().catch(() => {});
     }
   });
 
