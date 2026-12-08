@@ -682,6 +682,80 @@
     legend.appendChild(s);
   });
 
+  /* ---------- AI: خصائص رقمية + تجميع k-means حقيقي ---------- */
+  // ثمانية أبعاد، قيمة كل بُعد بين 0 و 1 (كتبتها ديما بخبرتها). الخوارزمية بعدها تحسب وحدها.
+  const DIMS = ["التجريب", "التقطير والفصل", "التصبّن والتنظيف", "التراث والحضارة", "ابتكار الأدوات", "التفكير النظري", "مادة ملموسة", "الجانب الإنساني"];
+  const FEATURES = {
+    p1: [0.95, 0.8, 0.3, 0.7, 0.8, 0.7, 0.1, 0.9],
+    p2: [0.7, 0.6, 0.2, 0.8, 0.5, 0.6, 0.2, 0.9],
+    p3: [0.5, 0.2, 0.8, 0.95, 0.4, 0.2, 0.5, 0.6],
+    p4: [0.8, 0.7, 0.2, 0.7, 0.95, 0.5, 0.2, 0.9],
+    e1: [0.7, 1.0, 0.1, 0.6, 0.9, 0.4, 0.5, 0.2],
+    e2: [0.4, 0.1, 1.0, 0.9, 0.3, 0.1, 0.7, 0.2],
+    e3: [0.7, 0.3, 0.2, 0.9, 0.5, 0.9, 0.1, 0.5],
+    e4: [0.3, 0.1, 0.1, 0.1, 0.6, 1.0, 0.0, 0.1],
+    m1: [0.2, 0.1, 0.9, 0.3, 0.1, 0.0, 1.0, 0.0],
+    m2: [0.3, 0.9, 0.0, 0.2, 0.2, 0.1, 1.0, 0.0],
+    m3: [0.3, 0.0, 0.9, 0.4, 0.1, 0.1, 1.0, 0.0],
+    m4: [0.2, 0.8, 0.2, 0.4, 0.1, 0.0, 1.0, 0.0],
+    t1: [0.8, 0.2, 0.1, 0.3, 0.3, 0.4, 0.0, 1.0],
+    t2: [0.8, 0.3, 0.2, 0.3, 0.2, 0.3, 0.0, 1.0],
+    t3: [0.7, 0.2, 0.1, 0.2, 0.3, 0.95, 0.0, 0.8],
+    t4: [0.5, 0.3, 0.1, 0.3, 0.9, 0.5, 0.0, 0.9],
+  };
+  const unit = (v) => {
+    const n = Math.hypot(...v) || 1;
+    return v.map((x) => x / n);
+  };
+  const dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0);
+  const dist2 = (a, b) => a.reduce((s, x, i) => s + (x - b[i]) ** 2, 0);
+
+  /** تشابه جيب التمام بين عقدتين (1 = متطابقتان في الاتجاه) */
+  function similarity(a, b) {
+    return dot(unit(FEATURES[a]), unit(FEATURES[b]));
+  }
+  function nearest(id, count = 3) {
+    return NODES.filter((n) => n.id !== id)
+      .map((n) => ({ n, s: similarity(id, n.id) }))
+      .sort((x, y) => y.s - x.s)
+      .slice(0, count);
+  }
+
+  /** k-means: تهيئة بأبعد نقطة (حتمية) ثم تكرار: إسناد لأقرب مركز ← إعادة حساب المراكز */
+  function kmeans(k = 4, maxIter = 30) {
+    const pts = NODES.map((n) => unit(FEATURES[n.id]));
+    const centers = [pts[0].slice()];
+    while (centers.length < k) {
+      let best = -1, bestD = -1;
+      pts.forEach((p, i) => {
+        const d = Math.min(...centers.map((c) => dist2(p, c)));
+        if (d > bestD) { bestD = d; best = i; }
+      });
+      centers.push(pts[best].slice());
+    }
+    const history = [];
+    let assign = new Array(pts.length).fill(-1);
+    for (let it = 0; it < maxIter; it++) {
+      const next = pts.map((p) => {
+        let bi = 0, bd = Infinity;
+        centers.forEach((c, ci) => {
+          const d = dist2(p, c);
+          if (d < bd) { bd = d; bi = ci; }
+        });
+        return bi;
+      });
+      const changed = next.some((a, i) => a !== assign[i]);
+      assign = next;
+      for (let ci = 0; ci < k; ci++) {
+        const members = pts.filter((_, i) => assign[i] === ci);
+        if (members.length) centers[ci] = centers[ci].map((_, d) => members.reduce((s, m) => s + m[d], 0) / members.length);
+      }
+      history.push({ assign: assign.slice(), centers: centers.map((c) => c.slice()), changed });
+      if (!changed) break;
+    }
+    return history;
+  }
+
   const stage = document.getElementById("constellation-stage");
   const svg = document.getElementById("constellation-svg");
   const layer = document.getElementById("nodes-layer");
@@ -701,7 +775,10 @@
     el.addEventListener("click", () => {
       highlight(n.id);
       reveal.classList.remove("hidden");
-      reveal.innerHTML = `<strong class="text-gold-neon">${n.label}</strong><p class="mt-2 text-sm">${n.info}</p><p class="mt-2 text-xs text-cyan-neon">الصندوق: ${CATS[n.cat].name} · روابط مضاءة عبر الشبكة</p>`;
+      const near = nearest(n.id)
+        .map((r) => `${r.n.label} (${Math.round(r.s * 100)}٪)`)
+        .join(" · ");
+      reveal.innerHTML = `<strong class="text-gold-neon">${n.label}</strong><p class="mt-2 text-sm">${n.info}</p><p class="mt-2 text-xs text-cyan-neon">الصندوق: ${CATS[n.cat].name} · روابط مضاءة عبر الشبكة</p><p class="mt-2 text-xs text-emerald-100/80"><strong>الأقرب حسابيًا (تشابه جيب التمام):</strong> ${near}</p>`;
     });
   });
 
@@ -756,6 +833,81 @@
       line.style.filter = on ? "drop-shadow(0 0 6px #00f5d4)" : "none";
     });
   }
+
+  layoutConstellation();
+
+  /* ---------- واجهة التجميع ---------- */
+  const CLUSTER_COLORS = ["#00f5d4", "#ffd166", "#f472b6", "#a78bfa"];
+  const kBtn = document.getElementById("kmeans-btn");
+  const kReset = document.getElementById("kmeans-reset");
+  const kPanel = document.getElementById("kmeans-panel");
+  const kTable = document.getElementById("features-table");
+  let kTimer = null;
+
+  function paintClusters(assign) {
+    NODES.forEach((n, i) => {
+      const c = CLUSTER_COLORS[assign[i]];
+      n.el.style.borderColor = c;
+      n.el.style.boxShadow = `0 0 14px ${c}99`;
+      n.el.style.background = `${c}22`;
+    });
+  }
+  function clearClusters() {
+    clearTimeout(kTimer);
+    NODES.forEach((n) => {
+      n.el.style.borderColor = "";
+      n.el.style.boxShadow = "";
+      n.el.style.background = "";
+    });
+    kPanel.classList.add("hidden");
+    kBtn.disabled = false;
+  }
+  function describeCluster(center) {
+    return center
+      .map((v, i) => ({ v, i }))
+      .sort((a, b) => b.v - a.v)
+      .slice(0, 2)
+      .map((x) => DIMS[x.i])
+      .join(" + ");
+  }
+  function runKmeans() {
+    clearClusters();
+    kBtn.disabled = true;
+    const history = kmeans(4);
+    kPanel.classList.remove("hidden");
+    let step = 0;
+    const tick = () => {
+      const h = history[step];
+      paintClusters(h.assign);
+      const last = step === history.length - 1;
+      kPanel.innerHTML = `<p class="text-sm"><strong class="text-gold-neon">التكرار ${step + 1} من ${history.length}</strong> — ${last ? "استقرّ التجميع: لم يتغيّر أي إسناد." : "تُعاد حساب مراكز العناقيد وتُسنَد كل عقدة لأقرب مركز…"}</p>`;
+      if (!last) {
+        step++;
+        kTimer = setTimeout(tick, 900);
+        return;
+      }
+      const groups = [0, 1, 2, 3].map((ci) => NODES.filter((_, i) => h.assign[i] === ci));
+      let agree = 0;
+      groups.forEach((g) => {
+        const counts = {};
+        g.forEach((n) => (counts[n.cat] = (counts[n.cat] || 0) + 1));
+        agree += Math.max(0, ...Object.values(counts));
+      });
+      const rows = groups
+        .map((g, ci) => g.length ? `<li class="mb-2"><span style="color:${CLUSTER_COLORS[ci]}">●</span> <strong>عنقود ${ci + 1}</strong> (${describeCluster(h.centers[ci])}): ${g.map((n) => n.label).join("، ")}</li>` : "")
+        .join("");
+      kPanel.innerHTML += `<ul class="mt-3 text-sm leading-relaxed">${rows}</ul><p class="mt-2 text-xs text-emerald-100/80">تطابق مع الصناديق الأربعة المرسومة يدويًا: <strong>${Math.round((agree / NODES.length) * 100)}٪</strong>. ما لا يتطابق هو ما اكتشفته الخوارزمية من تشابه لم نرسمه نحن.</p>`;
+      kBtn.disabled = false;
+    };
+    tick();
+  }
+  kBtn.addEventListener("click", runKmeans);
+  kReset.addEventListener("click", clearClusters);
+
+  kTable.innerHTML =
+    `<thead><tr><th>العقدة</th>${DIMS.map((d) => `<th>${d}</th>`).join("")}</tr></thead><tbody>` +
+    NODES.map((n) => `<tr><td>${n.label}</td>${FEATURES[n.id].map((v) => `<td>${v}</td>`).join("")}</tr>`).join("") +
+    "</tbody>";
 
   layoutConstellation();
 })();

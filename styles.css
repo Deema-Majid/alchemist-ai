@@ -486,3 +486,9 @@ body { min-height: 100vh; background: radial-gradient(1200px 800px at 70% -10%, 
   .node { width: 42%; font-size: 0.7rem; }
   .alembic-stage { min-height: 380px; }
 }
+
+.features-table { width: 100%; border-collapse: collapse; font-size: 0.75rem; min-width: 640px; }
+.features-table th, .features-table td { border: 1px solid rgba(0,245,212,0.18); padding: 0.35rem 0.5rem; text-align: center; }
+.features-table th { color: #ffd166; font-weight: 700; }
+.features-table td:first-child { text-align: right; font-weight: 700; }
+.btn-neon:disabled { opacity: 0.6; cursor: wait; }

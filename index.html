@@ -247,7 +247,7 @@
         <header class="section-head reveal mb-10">
           <p class="kicker">القسم الثالث</p>
           <h2 class="section-title">شبكة الألْفَة الكيميائية والتجميع</h2>
-          <p class="section-sub">أربع صناديق بحثية كالتي يستخدمها الذكاء الاصطناعي للتجميع: مرّر أو انقر عقدة لتُضاء الروابط الليزرية والبطاقات المتصلة.</p>
+          <p class="section-sub">مرّر أو انقر عقدة لتُضاء روابطها، ثم شغّل خوارزمية التجميع (k-means) لتشاهد الحاسوب يجمع العقد بنفسه من أرقام وصفها.</p>
         </header>
 
         <div class="glass-panel p-4 md:p-8 reveal">
@@ -257,6 +257,18 @@
             <div id="nodes-layer" class="nodes-layer"></div>
           </div>
           <aside id="node-reveal" class="node-reveal hidden"></aside>
+
+          <div class="mt-6 flex flex-wrap gap-3 items-center">
+            <button id="kmeans-btn" type="button" class="btn-neon">شغّل خوارزمية التجميع (k-means)</button>
+            <button id="kmeans-reset" type="button" class="btn-ghost">إعادة الألوان</button>
+          </div>
+          <aside id="kmeans-panel" class="node-reveal hidden" aria-live="polite"></aside>
+
+          <details class="mt-6 text-sm text-emerald-100/80">
+            <summary class="cursor-pointer font-bold text-gold-neon">كيف يعمل؟ الأرقام التي تتعلم منها الخوارزمية</summary>
+            <p class="mt-3 leading-relaxed">كل عقدة وُصفت بثمانية أرقام بين 0 و1 (كتبتها صاحبة المشروع من معرفتها). بعدها <strong>تحسب الخوارزمية وحدها</strong> المسافة بين العقد، وتكرر: تضع أربعة مراكز، تُسنِد كل عقدة لأقرب مركز، تعيد حساب المراكز، حتى يستقر التجميع. عند النقر على عقدة يظهر أيضًا أقرب ثلاث عقد بتشابه جيب التمام.</p>
+            <div class="overflow-x-auto mt-3"><table id="features-table" class="features-table"></table></div>
+          </details>
         </div>
       </div>
     </section>
