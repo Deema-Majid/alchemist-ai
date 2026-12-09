@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="75%">
+      <stop offset="0" stop-color="#0f7a5a"/>
+      <stop offset="1" stop-color="#031410"/>
+    </radialGradient>
+    <linearGradient id="liq" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#00f5d4"/>
+      <stop offset="1" stop-color="#0ea5a0"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe49a"/>
+      <stop offset="1" stop-color="#fbbf24"/>
+    </linearGradient>
+    <clipPath id="bulb"><circle cx="30" cy="40" r="14"/></clipPath>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#bg)"/>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="13.5" fill="none" stroke="#34d399" stroke-opacity=".55" stroke-width="2"/>
+  <!-- flask -->
+  <g clip-path="url(#bulb)">
+    <path d="M12 38 Q21 33 30 38 T48 38 V58 H12Z" fill="url(#liq)"/>
+  </g>
+  <path d="M25 11 H35 M26 11 V27 A14 14 0 1 0 34 27 V11" fill="none" stroke="#d1fae5" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="26" cy="42" r="2" fill="#ecfeff"/>
+  <circle cx="33" cy="46" r="1.5" fill="#ecfeff"/>
+  <circle cx="31" cy="34" r="1.2" fill="#ecfeff" opacity=".8"/>
+  <!-- gold spark (AI) -->
+  <path d="M48 8 L50.2 14 L56 16.2 L50.2 18.4 L48 24.5 L45.8 18.4 L40 16.2 L45.8 14Z" fill="url(#gold)"/>
+</svg>
