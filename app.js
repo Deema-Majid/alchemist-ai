@@ -946,7 +946,7 @@
   kBtn.addEventListener("click", runKmeans);
   kReset.addEventListener("click", clearClusters);
 
-  kTable.innerHTML =
+  if (kTable) kTable.innerHTML =
     `<thead><tr><th>العقدة</th>${DIMS.map((d) => `<th>${d}</th>`).join("")}</tr></thead><tbody>` +
     NODES.map((n) => `<tr><td>${n.label}</td>${FEATURES[n.id].map((v) => `<td>${v}</td>`).join("")}</tr>`).join("") +
     "</tbody>";
